@@ -30,6 +30,7 @@ Usage:
 import argparse
 import csv
 import json
+import math
 import sys
 from datetime import date
 from pathlib import Path
@@ -49,8 +50,18 @@ def money(x):
     return f"${x:,.2f}"
 
 
+def _parse_finite_float(value, field_name, row_num):
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"Row {row_num}: {field_name} must be a number")
+    if not math.isfinite(parsed):
+        raise ValueError(f"Row {row_num}: {field_name} must be finite")
+    return parsed
+
+
 def read_rows(path):
-    with open(path, newline="") as f:
+    with open(path, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         required = {"month", "cash_in", "cash_out"}
         missing = required - set(reader.fieldnames or [])
@@ -64,13 +75,10 @@ def read_rows(path):
                 date(int(y), int(m), 1)
             except Exception:
                 raise ValueError(f"Row {i}: month '{month}' is not YYYY-MM")
-            try:
-                cash_in = float(raw["cash_in"])
-                cash_out = float(raw["cash_out"])
-            except (TypeError, ValueError):
-                raise ValueError(f"Row {i}: cash_in/cash_out must be numbers")
+            cash_in = _parse_finite_float(raw.get("cash_in"), "cash_in", i)
+            cash_out = _parse_finite_float(raw.get("cash_out"), "cash_out", i)
             opening = (raw.get("opening_balance") or "").strip()
-            opening_balance = float(opening) if opening else None
+            opening_balance = _parse_finite_float(opening, "opening_balance", i) if opening else None
             if i == 2 and opening_balance is None:
                 raise ValueError("Row 2: opening_balance is required on the first data row")
             rows.append({"month": month, "cash_in": cash_in,
@@ -104,16 +112,17 @@ def forecast(rows, low_threshold):
     # Next-3-month projection at the last-3-months average.
     projection = []
     y, m = map(int, months[-1]["month"].split("-"))
+    rounded_avg_net = round(avg_net, 2)
     bal = closing
     for _ in range(3):
         m += 1
         if m == 13:
             m, y = 1, y + 1
-        bal = round(bal + avg_net, 2)
+        bal = round(bal + rounded_avg_net, 2)
         projection.append({"month": f"{y:04d}-{m:02d}",
                            "projected_cash_in": round(avg_in, 2),
                            "projected_cash_out": round(avg_out, 2),
-                           "projected_net": round(avg_net, 2),
+                           "projected_net": rounded_avg_net,
                            "projected_closing_balance": round(bal, 2),
                            "low_balance": bal < low_threshold})
     goes_negative = next((p["month"] for p in projection
@@ -190,6 +199,9 @@ def render_markdown(result):
 
 def main():
     args = parse_args()
+    if not math.isfinite(args.low_threshold):
+        print("Error: --low-threshold must be finite", file=sys.stderr)
+        return 1
     try:
         rows = read_rows(args.input)
     except (OSError, ValueError) as e:
@@ -198,10 +210,10 @@ def main():
     result = forecast(rows, args.low_threshold)
     out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(render_markdown(result))
+    out_path.write_text(render_markdown(result), encoding="utf-8")
     json_path = Path(args.json)
     json_path.parent.mkdir(parents=True, exist_ok=True)
-    json_path.write_text(json.dumps(result, indent=2) + "\n")
+    json_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(f"Months audited: {result['months_audited']}")
     print(f"Closing balance: {money(result['closing_balance'])}")
     print(f"Average monthly net (last 3): {money(result['avg_monthly_net_last_3'])}")

@@ -23,12 +23,14 @@ def main():
     args = p.parse_args()
     errors = []
     try:
-        data = json.loads(open(args.json).read())
+        with open(args.json, encoding="utf-8") as jf:
+            data = json.load(jf)
     except (OSError, ValueError) as e:
         print(f"Validation failed: cannot read JSON: {e}")
         return 1
     try:
-        md = open(args.markdown).read()
+        with open(args.markdown, encoding="utf-8") as mf:
+            md = mf.read()
     except OSError as e:
         print(f"Validation failed: cannot read Markdown: {e}")
         return 1
@@ -36,8 +38,11 @@ def main():
     # 1. Month rows in the history table match the JSON.
     #    Only count rows inside the "Monthly history" section, not the
     #    projection table below it.
+    if "## Monthly history" not in md:
+        print("Validation failed: Markdown is missing '## Monthly history' section")
+        return 1
     hist_section = md.split("## Monthly history", 1)[1].split("## Next 3 months", 1)[0]
-    hist_rows = re.findall(r"^\| (20\d\d-\d\d) \|", hist_section, re.M)
+    hist_rows = re.findall(r"^\| (\d{4}-\d{2}) \|", hist_section, re.M)
     if len(hist_rows) != data["months_audited"]:
         errors.append(f"history rows in Markdown ({len(hist_rows)}) != "
                       f"months_audited in JSON ({data['months_audited']})")
