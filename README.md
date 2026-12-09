@@ -2,8 +2,8 @@
 
 How long does the cash last? Give it a simple monthly CSV and get back a runway in months, low-balance warnings, and a 3-month projection that names the month the money runs out if nothing changes.
 
-- **Agensi:** https://agensi.io/skills/us-small-business-cash-flow-forecaster — **$15 one-time** (submitted 30 Nov 2026, review pending)
-- **Version:** 1.0.0
+- **Agensi:** https://agensi.io/skills/us-small-business-cash-flow-forecaster — **$15 one-time** (live since 30 Nov 2026; v1.1.0 update pending Agensi review)
+- **Version:** 1.1.0
 - **License:** MIT — see [LICENSE](LICENSE)
 - **Uses / reviews on Agensi (checked 30 Nov 2026):** 0 uses, 0 reviews — no results are claimed here.
 
@@ -157,3 +157,4 @@ Two extra checks verified during development: a growing-cash business correctly 
 ## License
 
 MIT — see [LICENSE](LICENSE).
+

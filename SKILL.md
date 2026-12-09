@@ -14,10 +14,24 @@ allowed-tools:
   - read files (the supplied CSV)
   - write files (the forecast report, in the working directory only)
   - run Python 3 scripts in this skill folder (scripts/main_pipeline.py, scripts/validate_output.py)
-version: 1.0.0
+version: 1.1.0
 ---
 
 # US Small Business Cash Flow Forecaster
+
+## What it does
+
+It tells you how long your business's cash will last: feed it a simple spreadsheet of monthly money in and money out, and it hands back a cash forecast — your closing balance, how many months of runway you have, and the exact month the money runs out if nothing changes.
+
+## Who it's for
+
+US small business owners, freelancers, and founders who want a plain-English answer to "how long does the cash last?" before hiring, signing a lease, or taking on an expense.
+
+## Showcase & verified sample output
+
+Public showcase repo (README + sample output): https://github.com/VIKRAM-1318/us-small-business-cash-flow-forecaster
+
+Verified sample output (real dry run on the included fictional bakery, Example Bakery LLC, June–November 2026): 6 months audited, closing balance $4,400.00, average monthly net −$2,800.00, runway 1.6 months, low-balance month 2026-11, cash runs out in January 2027 if nothing changes. Validator: 0 errors.
 
 How long does the cash last? Feed it six months of cash in and cash out, and get back a closing balance, a runway in months, low-balance warnings, and a 3-month projection that names the month the money runs out if nothing changes.
 
